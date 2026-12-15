@@ -34,7 +34,7 @@ from src.validation import validate_company_data
 from src import data_quality
 from src.preprocessing import preprocess_company_data
 from src.kpi_calculator import calculate_kpis
-from src.kpi_dashboard import build_kpi_chart_data, style_kpi_figure
+from src.kpi_dashboard import build_kpi_chart_data, build_kpi_figure, style_kpi_figure
 from src.report_generator import (
     company_report_excel_bytes, company_report_pdf_bytes, create_company_report,
     make_json_serializable, manual_records_excel_bytes, manual_records_pdf_bytes,
@@ -197,10 +197,234 @@ st.markdown(
     .kpi-summary-card .metric-description { color: #42586a !important; font-weight: 600 !important; }
     .kpi-analytics-page-title { color: #0b1f33 !important; font-weight: 800 !important; }
     .kpi-category-heading { color: #0b1f33 !important; font-size: 1.15rem; font-weight: 800 !important; margin: 0 0 0.5rem; }
+    .login-subtitle, .welcome-text, .app-footer,
+    .metric-label, .metric-description {
+        color: #42586a !important;
+    }
     .st-key-kpi_company_filter [data-testid="stWidgetLabel"],
     .st-key-kpi_company_filter [data-testid="stWidgetLabel"] * {
         color: #0b1f33 !important;
         font-weight: 700 !important;
+    }
+
+    /* Shared contrast and interaction states for Streamlit widgets. */
+    :root {
+        --esg-ink: #0b1f33;
+        --esg-ink-soft: #334b5d;
+        --esg-teal: #16856f;
+        --esg-teal-dark: #106a59;
+        --esg-surface: #ffffff;
+        --esg-surface-muted: #edf4f2;
+        --esg-border: #b8c9c5;
+        --esg-focus: #087f8c;
+    }
+    /* All tabs, including Company Workspace and authentication tabs. */
+    section[data-testid="stMain"] [data-testid="stTabs"] [role="tablist"] {
+        gap: 0.35rem !important;
+        flex-wrap: wrap !important;
+        border-bottom: 1px solid var(--esg-border) !important;
+    }
+    section[data-testid="stMain"] [data-testid="stTabs"] button[role="tab"],
+    section[data-testid="stMain"] [data-testid="stTabs"] button[data-baseweb="tab"] {
+        color: var(--esg-ink-soft) !important;
+        background: var(--esg-surface-muted) !important;
+        border: 1px solid var(--esg-border) !important;
+        border-bottom: 3px solid transparent !important;
+        border-radius: 8px 8px 0 0 !important;
+        font-weight: 700 !important;
+        opacity: 1 !important;
+        min-height: 42px !important;
+        white-space: normal !important;
+    }
+    section[data-testid="stMain"] [data-testid="stTabs"] button[role="tab"] *,
+    section[data-testid="stMain"] [data-testid="stTabs"] button[data-baseweb="tab"] * {
+        color: inherit !important;
+        opacity: 1 !important;
+    }
+    section[data-testid="stMain"] [data-testid="stTabs"] button[role="tab"][aria-selected="true"],
+    section[data-testid="stMain"] [data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] {
+        color: var(--esg-ink) !important;
+        background: #dceee8 !important;
+        border-bottom-color: var(--esg-teal) !important;
+        font-weight: 800 !important;
+    }
+    section[data-testid="stMain"] [data-testid="stTabs"] button[role="tab"]:hover,
+    section[data-testid="stMain"] [data-testid="stTabs"] button[data-baseweb="tab"]:hover {
+        color: var(--esg-ink) !important;
+        background: #dceee8 !important;
+        border-color: #7ca99d !important;
+    }
+    section[data-testid="stMain"] [data-testid="stTabs"] button[role="tab"]:focus-visible,
+    section[data-testid="stMain"] [data-testid="stTabs"] button[data-baseweb="tab"]:focus-visible {
+        outline: 3px solid var(--esg-focus) !important;
+        outline-offset: 2px !important;
+        z-index: 2;
+    }
+
+    /* Inputs, labels, dropdowns, helper text and disabled field values. */
+    section[data-testid="stMain"] [data-testid="stWidgetLabel"],
+    section[data-testid="stMain"] [data-testid="stWidgetLabel"] *,
+    section[data-testid="stMain"] [data-testid="stTextInput"] label,
+    section[data-testid="stMain"] [data-testid="stTextInput"] label *,
+    section[data-testid="stMain"] [data-testid="stTextArea"] label,
+    section[data-testid="stMain"] [data-testid="stTextArea"] label *,
+    section[data-testid="stMain"] [data-testid="stSelectbox"] label,
+    section[data-testid="stMain"] [data-testid="stSelectbox"] label *,
+    section[data-testid="stMain"] [data-testid="stNumberInput"] label,
+    section[data-testid="stMain"] [data-testid="stNumberInput"] label *,
+    section[data-testid="stMain"] [data-testid="stFileUploader"] label,
+    section[data-testid="stMain"] [data-testid="stFileUploader"] label * {
+        color: var(--esg-ink) !important;
+        font-weight: 650 !important;
+    }
+    section[data-testid="stMain"] input,
+    section[data-testid="stMain"] textarea,
+    section[data-testid="stMain"] [data-baseweb="select"] > div,
+    section[data-testid="stMain"] [data-baseweb="select"] input {
+        color: var(--esg-ink) !important;
+        background-color: var(--esg-surface) !important;
+        border-color: var(--esg-border) !important;
+    }
+    section[data-testid="stMain"] [role="listbox"],
+    section[data-testid="stMain"] [role="listbox"] [role="option"] {
+        color: var(--esg-ink) !important;
+        background: #ffffff !important;
+    }
+    section[data-testid="stMain"] [role="listbox"] [role="option"]:hover,
+    section[data-testid="stMain"] [role="listbox"] [role="option"][aria-selected="true"] {
+        color: var(--esg-ink) !important;
+        background: #dceee8 !important;
+    }
+    section[data-testid="stMain"] input::placeholder,
+    section[data-testid="stMain"] textarea::placeholder {
+        color: #596d7c !important;
+        opacity: 1 !important;
+    }
+    section[data-testid="stMain"] [data-testid="stCaptionContainer"],
+    section[data-testid="stMain"] [data-testid="stCaptionContainer"] *,
+    section[data-testid="stMain"] [data-testid="stHelp"],
+    section[data-testid="stMain"] [data-testid="stHelp"] * {
+        color: #42586a !important;
+    }
+    section[data-testid="stMain"] input:focus,
+    section[data-testid="stMain"] textarea:focus,
+    section[data-testid="stMain"] [data-baseweb="select"] > div:focus-within {
+        border-color: var(--esg-focus) !important;
+        box-shadow: 0 0 0 2px rgba(8, 127, 140, 0.2) !important;
+    }
+
+    /* Primary and secondary actions remain legible in every interaction state. */
+    section[data-testid="stMain"] .stButton > button,
+    section[data-testid="stMain"] [data-testid="stFormSubmitButton"] button,
+    section[data-testid="stMain"] [data-testid="stDownloadButton"] button {
+        color: #ffffff !important;
+        background: var(--esg-teal-dark) !important;
+        border: 1px solid #0c594b !important;
+        font-weight: 700 !important;
+    }
+    section[data-testid="stMain"] .stButton > button *,
+    section[data-testid="stMain"] [data-testid="stFormSubmitButton"] button *,
+    section[data-testid="stMain"] [data-testid="stDownloadButton"] button * {
+        color: inherit !important;
+        fill: currentColor !important;
+    }
+    section[data-testid="stMain"] .stButton > button:hover,
+    section[data-testid="stMain"] [data-testid="stFormSubmitButton"] button:hover,
+    section[data-testid="stMain"] [data-testid="stDownloadButton"] button:hover {
+        color: #ffffff !important;
+        background: #0b5548 !important;
+    }
+    section[data-testid="stMain"] button:focus-visible,
+    section[data-testid="stMain"] a:focus-visible {
+        outline: 3px solid var(--esg-focus) !important;
+        outline-offset: 2px !important;
+    }
+    section[data-testid="stMain"] button:disabled {
+        color: #526573 !important;
+        background: #e5ebe9 !important;
+        border-color: #c4d0cd !important;
+        opacity: 1 !important;
+    }
+
+    /* Table text and expandable section labels. */
+    section[data-testid="stMain"] [data-testid="stTable"],
+    section[data-testid="stMain"] [data-testid="stTable"] *,
+    section[data-testid="stMain"] [data-testid="stDataFrame"] [role="grid"] {
+        color: var(--esg-ink) !important;
+    }
+    section[data-testid="stMain"] [data-testid="stTable"] th {
+        color: var(--esg-ink) !important;
+        background: #e7f2ef !important;
+        font-weight: 750 !important;
+    }
+    section[data-testid="stMain"] [data-testid="stExpander"] summary,
+    section[data-testid="stMain"] [data-testid="stExpander"] summary * {
+        color: var(--esg-ink) !important;
+    }
+
+    /* Semantic alerts use pale surfaces with dark, readable text. */
+    section[data-testid="stMain"] [data-testid="stAlert"],
+    section[data-testid="stMain"] [data-testid="stAlert"] * {
+        color: var(--esg-ink) !important;
+        font-weight: 650 !important;
+    }
+    section[data-testid="stMain"] [data-testid="stAlert"] a {
+        color: #075f72 !important;
+        text-decoration: underline !important;
+    }
+    @media (max-width: 760px) {
+        .block-container { padding-left: 1rem !important; padding-right: 1rem !important; }
+        section[data-testid="stMain"] [data-testid="stTabs"] [role="tablist"] { gap: 0.25rem !important; }
+        section[data-testid="stMain"] [data-testid="stTabs"] button[role="tab"],
+        section[data-testid="stMain"] [data-testid="stTabs"] button[data-baseweb="tab"] {
+            flex: 1 1 auto !important;
+            min-width: 7rem !important;
+        }
+    }
+
+    /* Current Streamlit uses main[data-testid=stMain] and div[data-testid=stTab]. */
+    [data-testid="stMain"] [data-testid="stTabs"] [data-testid="stTab"],
+    [data-testid="stMain"] [data-testid="stTabs"] [role="tab"],
+    [data-testid="stMain"] [data-testid="stTabs"] button[data-baseweb="tab"],
+    [data-testid="stMain"] [data-testid="stTabs"] [data-testid="stTab"] *,
+    [data-testid="stMain"] [data-testid="stTabs"] [role="tab"] *,
+    [data-testid="stMain"] [data-testid="stTabs"] button[data-baseweb="tab"] * {
+        color: #0B1F3A !important;
+        -webkit-text-fill-color: #0B1F3A !important;
+        opacity: 1 !important;
+    }
+    [data-testid="stMain"] [data-testid="stTabs"] [data-testid="stTab"],
+    [data-testid="stMain"] [data-testid="stTabs"] [role="tab"],
+    [data-testid="stMain"] [data-testid="stTabs"] button[data-baseweb="tab"] {
+        background-color: #edf4f2 !important;
+        border-bottom: none !important;
+        font-weight: 700 !important;
+    }
+    [data-testid="stMain"] [data-testid="stTabs"] [data-testid="stTab"][aria-selected="true"],
+    [data-testid="stMain"] [data-testid="stTabs"] [data-testid="stTab"][data-selected="true"],
+    [data-testid="stMain"] [data-testid="stTabs"] [role="tab"][aria-selected="true"],
+    [data-testid="stMain"] [data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] {
+        background-color: #dceee8 !important;
+        font-weight: 800 !important;
+    }
+    [data-testid="stMain"] [data-testid="stTabs"] [data-testid="stTab"]:hover,
+    [data-testid="stMain"] [data-testid="stTabs"] [role="tab"]:hover,
+    [data-testid="stMain"] [data-testid="stTabs"] button[data-baseweb="tab"]:hover,
+    [data-testid="stMain"] [data-testid="stTabs"] [data-testid="stTab"]:active,
+    [data-testid="stMain"] [data-testid="stTabs"] [role="tab"]:active,
+    [data-testid="stMain"] [data-testid="stTabs"] button[data-baseweb="tab"]:active {
+        color: #0B1F3A !important;
+        -webkit-text-fill-color: #0B1F3A !important;
+        background-color: #dceee8 !important;
+    }
+    [data-testid="stMain"] [data-testid="stTabs"] [data-testid="stTab"]:focus-visible,
+    [data-testid="stMain"] [data-testid="stTabs"] [role="tab"]:focus-visible,
+    [data-testid="stMain"] [data-testid="stTabs"] button[data-baseweb="tab"]:focus-visible {
+        color: #0B1F3A !important;
+        -webkit-text-fill-color: #0B1F3A !important;
+        outline: 3px solid #087f8c !important;
+        outline-offset: 2px !important;
+        z-index: 2;
     }
     </style>
     """,
@@ -432,7 +656,7 @@ def show_login_page():
     _, center, _ = st.columns([1, 1.4, 1])
     with center:
         st.markdown('<div class="login-card"><div class="welcome-title">Welcome Back</div><div class="welcome-text">Sign in to your ESG workspace</div></div>', unsafe_allow_html=True)
-        login_tab, registration_tab, reset_tab = st.tabs(["Login", "Register", "Forgot password"])
+        login_tab, registration_tab, reset_tab = st.tabs(["Login", "Register", "Forgot Password"])
         with login_tab:
             email = st.text_input("Email", key="login_email")
             password = st.text_input("Password", type="password", key="login_password")
@@ -1230,25 +1454,14 @@ def _kpi_card(label, value, unit=""):
     )
 
 
-def _kpi_chart(frame, y, title, y_label, kind="line", color=None):
-    if frame is None or frame.empty or not y:
-        st.info(f"No source data available for {title.lower()}.")
+def _kpi_chart(frame, y, title, y_label, kind="line", color=None, x_column=None):
+    try:
+        plot = build_kpi_figure(frame, y, title, y_label, kind=kind, color=color, x_column=x_column)
+    except Exception:
+        plot = None
+    if plot is None:
+        st.info(f"No data available for {title.lower()}.")
         return
-    y = [column for column in y if column in frame.columns]
-    if not y:
-        st.info(f"No source data available for {title.lower()}.")
-        return
-    chart = frame.copy()
-    if "Reporting_Period" not in chart.columns and "Supplier_ID" not in chart.columns:
-        chart.insert(0, "Reporting_Period", range(1, len(chart) + 1))
-    x = "Reporting_Period" if "Reporting_Period" in chart.columns else "Supplier_ID"
-    label = "Reporting period" if x == "Reporting_Period" else "Supplier ID"
-    series_labels = {column: column.replace("_", " ") for column in y}
-    chart_labels = {x: label, **{column: y_label for column in y}}
-    plot = px.bar(chart, x=x, y=y, barmode="group", title=title, labels=chart_labels, color_discrete_sequence=color) if kind == "bar" else px.line(chart, x=x, y=y, markers=True, title=title, labels=chart_labels, color_discrete_sequence=color)
-    for trace in plot.data:
-        if trace.name in series_labels:
-            trace.name = series_labels[trace.name]
     plot.update_layout(
         height=360,
         legend_title_text="Measure", hovermode="x unified",
@@ -1322,12 +1535,14 @@ def show_kpi_analytics(all_results):
         a, b = st.columns(2)
         with a:
             if hr_data is not None and not hr_data.empty and "Department" in hr_data.columns:
-                training = hr_data.groupby("Department", as_index=False)["Training_Hours"].sum() if "Training_Hours" in hr_data.columns else pd.DataFrame()
+                training = hr_data.copy()
+                if "Training_Hours" in training.columns:
+                    training["Training_Hours"] = pd.to_numeric(training["Training_Hours"], errors="coerce")
+                    training = training.groupby("Department", as_index=False)["Training_Hours"].sum(min_count=1).dropna(subset=["Training_Hours"])
+                else:
+                    training = pd.DataFrame()
                 if not training.empty:
-                    fig = px.bar(training, x="Department", y="Training_Hours", title="Training hours by department", labels={"Training_Hours": "Training hours"}, color="Department", hover_data={"Training_Hours": ":,.1f"})
-                    fig.update_layout(height=360, showlegend=False)
-                    style_kpi_figure(fig)
-                    st.plotly_chart(fig, use_container_width=True, config={"responsive": True})
+                    _kpi_chart(training, ["Training_Hours"], "Training hours by department", "Training hours", "bar", x_column="Department")
                 else:
                     st.info("Training hours are not available.")
             else:
@@ -1335,10 +1550,7 @@ def show_kpi_analytics(all_results):
         with b:
             people = charts.get("HR_Employees_By_Department")
             if people is not None and not people.empty:
-                fig = px.bar(people, x="Department", y="Employees", title="Employees by department", labels={"Employees": "Employees"}, color="Department", hover_data={"Employees": True})
-                fig.update_layout(height=360, showlegend=False)
-                style_kpi_figure(fig)
-                st.plotly_chart(fig, use_container_width=True, config={"responsive": True})
+                _kpi_chart(people, ["Employees"], "Employees by department", "Employees", "bar", x_column="Department")
             else:
                 st.info("Department headcount data is not available.")
         st.caption(f"Total training: {kpis.get('HR', {}).get('Total_Training_Hours', 0):,.1f} hours ? Average: {kpis.get('HR', {}).get('Average_Training_Hours', 0):,.1f} hours per record")

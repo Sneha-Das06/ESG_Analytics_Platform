@@ -5,11 +5,36 @@ import plotly.express as px
 
 from src.data_loader import EXPECTED_SHEETS
 from src.kpi_calculator import calculate_kpis
-from src.kpi_dashboard import build_kpi_chart_data, style_kpi_figure
+from src.kpi_dashboard import build_kpi_chart_data, build_kpi_figure, style_kpi_figure
 from src.preprocessing import preprocess_company_data
 
 
 class KPIDashboardTests(unittest.TestCase):
+    def test_chart_builder_handles_all_kpi_categories_with_distinct_shapes(self):
+        category_frames = {
+            "Energy": (pd.DataFrame({"Reporting_Period": ["Q1", "Q2"], "Electricity_kWh": ["1,200", 1400], "Solar_kWh": [20, "bad"]}), ["Electricity_kWh", "Solar_kWh"]),
+            "Water": (pd.DataFrame({"Reporting_Period": ["Q1", "Q2"], "Water_Consumed_m3": [10, None], "Water_Used_m3": ["12", "15"], "Recycled_Water_m3": [2, "bad"]}), ["Water_Consumed_m3", "Water_Used_m3", "Recycled_Water_m3"]),
+            "Waste": (pd.DataFrame({"Reporting_Period": ["Q1"], "Total_Waste_Tonnes": [4], "Recycled_Waste_Tonnes": [1], "Hazardous_Waste_Tonnes": [None]}), ["Total_Waste_Tonnes", "Recycled_Waste_Tonnes", "Hazardous_Waste_Tonnes"]),
+            "HR": (pd.DataFrame({"Reporting_Period": ["Q1", "Q2"], "Department": ["Ops", "HR"], "Training_Hours": ["2.5", "3"]}), ["Training_Hours"]),
+            "Safety": (pd.DataFrame({"Reporting_Period": ["Jan", "Feb"], "Recordable_Incidents": [0, "1"], "Lost_Days": [None, 2], "Affected_Employees": [0, 1]}), ["Recordable_Incidents", "Lost_Days", "Affected_Employees"]),
+            "Supplier": (pd.DataFrame({"Supplier_ID": ["A", "B"], "ESG_Score": [80, "90"]}), ["ESG_Score"]),
+            "Procurement": (pd.DataFrame({"Reporting_Period": ["Q1", "Q2"], "Sustainable_Material_Quantity": [1, 2], "Sustainable_Material_Percent": ["25%", "50%"]}), ["Sustainable_Material_Quantity", "Sustainable_Material_Percent"]),
+        }
+        for category, (frame, measures) in category_frames.items():
+            with self.subTest(category=category):
+                for kind in ("bar", "line"):
+                    figure = build_kpi_figure(frame, measures, category, "Value", kind)
+                    self.assertIsNotNone(figure)
+                    expected_valid = sum(pd.to_numeric(frame[column].astype("string").str.replace(",", "", regex=False).str.replace(r"\s*%\s*$", "", regex=True), errors="coerce").notna().any() for column in measures)
+                    self.assertEqual(len(figure.data), expected_valid)
+        self.assertEqual(category_frames["Energy"][0].loc[0, "Electricity_kWh"], "1,200")
+
+    def test_chart_builder_handles_empty_missing_and_invalid_measures(self):
+        self.assertIsNone(build_kpi_figure(pd.DataFrame(), ["Value"], "Empty", "Value"))
+        frame = pd.DataFrame({"Reporting_Period": ["Q1"], "DateLike": ["2026-01-01"], "Text": ["unknown"]})
+        self.assertIsNone(build_kpi_figure(frame, ["Absent"], "Missing", "Value", "bar"))
+        self.assertIsNone(build_kpi_figure(frame, ["DateLike", "Text"], "Invalid", "Value", "line"))
+
     def test_kpi_chart_style_has_high_contrast_titles_axes_legends_and_hover(self):
         frame = pd.DataFrame({"Reporting_Period": ["Q1", "Q2"], "Energy_kWh": [100, 120], "Solar_kWh": [20, 30]})
         figures = [

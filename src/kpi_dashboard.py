@@ -1,8 +1,56 @@
 """Chart-ready views of the already authorized ESG workbook frames."""
 
 import pandas as pd
+import plotly.express as px
 
 from src.data_loader import EXPECTED_SHEETS
+
+
+def build_kpi_figure(frame, y, title, y_label, kind="line", color=None, x_column=None):
+    """Build a KPI chart from mixed source data without changing the source frame."""
+    if not isinstance(frame, pd.DataFrame) or frame.empty or not y:
+        return None
+    chart = frame.copy(deep=True)
+    measures = list(dict.fromkeys(column for column in y if column in chart.columns))
+    if not measures:
+        return None
+    if x_column and x_column in chart.columns:
+        x, x_label = x_column, x_column.replace("_", " ")
+    elif "Reporting_Period" in chart.columns:
+        x, x_label = "Reporting_Period", "Reporting period"
+    elif "Supplier_ID" in chart.columns:
+        x, x_label = "Supplier_ID", "Supplier ID"
+    else:
+        x, x_label = "Reporting_Period", "Reporting period"
+        chart.insert(0, x, range(1, len(chart) + 1))
+    numeric_measures = []
+    for column in measures:
+        values = chart[column]
+        if pd.api.types.is_datetime64_any_dtype(values.dtype):
+            continue
+        parsed = pd.to_numeric(
+            values.astype("string").str.replace(",", "", regex=False)
+            .str.replace(r"\s*%\s*$", "", regex=True), errors="coerce"
+        )
+        if parsed.notna().any():
+            chart[column] = parsed
+            numeric_measures.append(column)
+    if not numeric_measures:
+        return None
+    chart = chart.loc[chart[numeric_measures].notna().any(axis=1), [x, *numeric_measures]]
+    long_chart = chart.melt(id_vars=[x], value_vars=numeric_measures,
+                            var_name="Measure", value_name="Value")
+    long_chart["Measure"] = long_chart["Measure"].str.replace("_", " ", regex=False)
+    labels = {x: x_label, "Value": y_label, "Measure": "Measure"}
+    if kind == "bar":
+        figure = px.bar(long_chart, x=x, y="Value", color="Measure", barmode="group",
+                        title=title, labels=labels, color_discrete_sequence=color)
+    elif kind == "line":
+        figure = px.line(long_chart, x=x, y="Value", color="Measure", markers=True,
+                         title=title, labels=labels, color_discrete_sequence=color)
+    else:
+        raise ValueError("kind must be 'bar' or 'line'")
+    return figure
 
 
 def _select(frame, columns):
